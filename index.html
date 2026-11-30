@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de la casa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, friendly host guide; short steps a tired guest can follow on a phone.
+   IDEA: the laminated card taped beside an appliance — one card per machine.
+   PICTURE: a simple drawing of each appliance, large on its card.
+   COLOUR and TYPE: white, charcoal ink, one coffee-maker red accent; Outfit titles, Inter body.
+   LAYOUT: home = grid of appliance cards; each QR opens one appliance as a single column of numbered steps. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121416);--ink:light-dark(#1b1f24,#ecebe8);--soft:light-dark(#5b626b,#a9adb3);
+--panel:light-dark(#f4f2ef,#1c1f23);--line:light-dark(#e3e0db,#2c3036);--acc:light-dark(#d7372b,#ff6b5e);--accbg:light-dark(#fdecea,#3a1d1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,7vw,48px)}h2{font-size:clamp(28px,6vw,40px)}h3{font-size:19px;margin:26px 0 10px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,40px) max(5vw,16px) 56px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.brand{font:600 15px Outfit,sans-serif;color:var(--soft)}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:999px;padding:3px}
+.lang button{font:600 14px Inter,sans-serif;border:0;background:none;color:var(--soft);min-width:48px;min-height:38px;border-radius:999px;cursor:pointer}
+html[data-lang=es] .lang [data-l=es],html[data-lang=en] .lang [data-l=en]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+html[data-lang=es] [lang=en],html[data-lang=en] [lang=es]{display:none!important}
+.intro{color:var(--soft);margin:10px 0 26px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;background:var(--panel);border-radius:18px;padding:18px 18px 16px;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card svg{width:100%;height:auto;max-height:130px}
+.card b{font:600 20px Outfit,sans-serif}.card small{color:var(--soft);font-size:14px}
+.view{display:none}.view.on{display:block}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--soft);text-decoration:none;font-weight:500;min-height:44px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center;background:var(--panel);border-radius:20px;padding:20px;margin:6px 0 8px}
+.hero svg{width:100%;height:auto}.hero p{margin:8px 0 0;color:var(--soft)}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0}
+ol.steps li{counter-increment:s;position:relative;padding:12px 0 12px 48px;border-bottom:1px solid var(--line)}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 16px Outfit,sans-serif;display:grid;place-items:center}
+ul.list{padding:0;margin:0;list-style:none}
+ul.list li{padding:10px 0 10px 22px;position:relative;border-bottom:1px solid var(--line)}
+ul.list li::before{content:"";position:absolute;left:4px;top:19px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.warn{background:var(--accbg);border-radius:16px;padding:6px 18px 8px;margin-top:22px}
+.warn h3{margin-top:12px;color:var(--acc)}.warn ul.list li{border-color:transparent;padding-block:6px}
+.warn ul.list li::before{top:15px}
+.tip{border-left:4px solid var(--acc);padding:4px 0 4px 14px;margin:20px 0 0;color:var(--soft)}
+.codes{display:grid;grid-template-columns:56px minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+.codes dt,.codes dd{margin:0;padding:11px 0;border-bottom:1px solid var(--line)}
+.codes dt{font:600 22px Outfit,sans-serif;color:var(--acc)}
+.k{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 5px;border:1.5px solid currentColor;border-radius:50%;font:600 15px/1 Inter,sans-serif;vertical-align:-6px;margin:0 2px}
+.k svg{width:15px;height:15px}
+.note{font-size:13px;color:var(--soft);margin-top:18px}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr) 96px;padding:16px}.grid{gap:10px}.card{padding:14px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="pw" viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+ <symbol id="zn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+ <symbol id="dz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+ <symbol id="ill-cafe" viewBox="0 0 160 120"><ellipse cx="80" cy="112" rx="64" ry="5" fill="currentColor" opacity=".08"/><rect x="104" y="30" width="30" height="78" rx="12" fill="#bcd6e6" opacity=".7"/><rect x="104" y="30" width="30" height="78" rx="12" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/><path d="M40 108V44c0-16 12-26 28-26h30c8 0 10 6 10 12v78z" fill="#d7372b"/><path d="M40 44c0-16 12-26 28-26h30c8 0 10 6 10 12v8H40z" fill="#2a2d31"/><rect x="56" y="30" width="22" height="4" rx="2" fill="#fff" opacity=".7"/><circle cx="92" cy="32" r="5" fill="#fff"/><rect x="30" y="54" width="40" height="12" rx="6" fill="#2a2d31"/><rect x="38" y="80" width="22" height="22" rx="3" fill="#fff" stroke="#2a2d31" stroke-width="2.5"/><rect x="26" y="102" width="50" height="6" rx="3" fill="#2a2d31"/></symbol>
+ <symbol id="ill-horno" viewBox="0 0 160 120"><ellipse cx="80" cy="112" rx="66" ry="5" fill="currentColor" opacity=".08"/><rect x="18" y="16" width="124" height="92" rx="10" fill="#d9d6d1"/><rect x="18" y="16" width="124" height="22" rx="10" fill="#2a2d31"/><circle cx="40" cy="27" r="6" fill="#fff"/><circle cx="120" cy="27" r="6" fill="#fff"/><rect x="66" y="22" width="28" height="10" rx="2" fill="#d7372b"/><rect x="30" y="48" width="100" height="50" rx="6" fill="#2a2d31"/><rect x="38" y="56" width="84" height="34" rx="4" fill="#ffb15c" opacity=".55"/><rect x="40" y="42" width="80" height="4" rx="2" fill="#2a2d31"/></symbol>
+ <symbol id="ill-anafe" viewBox="0 0 160 120"><ellipse cx="80" cy="112" rx="66" ry="5" fill="currentColor" opacity=".08"/><rect x="14" y="18" width="132" height="88" rx="10" fill="#22252a"/><circle cx="56" cy="56" r="28" fill="none" stroke="#d7372b" stroke-width="3"/><circle cx="56" cy="56" r="16" fill="none" stroke="#d7372b" stroke-width="3"/><circle cx="110" cy="56" r="19" fill="none" stroke="#888" stroke-width="3"/><g fill="#fff" opacity=".8"><rect x="28" y="92" width="10" height="4" rx="2"/><rect x="46" y="92" width="10" height="4" rx="2"/><rect x="64" y="92" width="10" height="4" rx="2"/><rect x="96" y="92" width="10" height="4" rx="2"/><rect x="114" y="92" width="10" height="4" rx="2"/></g></symbol>
+ <symbol id="ill-air" viewBox="0 0 160 120"><ellipse cx="80" cy="112" rx="50" ry="5" fill="currentColor" opacity=".08"/><rect x="36" y="10" width="88" height="98" rx="14" fill="#2a2d31"/><rect x="44" y="18" width="72" height="18" rx="4" fill="#111"/><text x="80" y="32" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#ff6b5e">180</text><rect x="46" y="44" width="68" height="56" rx="6" fill="#111"/><rect x="52" y="50" width="56" height="44" rx="4" fill="#ffb15c" opacity=".5"/><rect x="58" y="74" width="44" height="4" rx="2" fill="#2a2d31"/><rect x="52" y="40" width="56" height="3" rx="1.5" fill="#888"/></symbol>
+ <symbol id="ill-tv" viewBox="0 0 160 120"><ellipse cx="80" cy="112" rx="50" ry="5" fill="currentColor" opacity=".08"/><rect x="12" y="12" width="136" height="80" rx="6" fill="#22252a"/><rect x="18" y="18" width="124" height="68" rx="3" fill="#3f6fb5"/><path d="M18 70l34-26 26 18 22-14 42 28v10H18z" fill="#6f9ad6"/><circle cx="118" cy="34" r="8" fill="#ffd36e"/><rect x="58" y="92" width="44" height="6" fill="#22252a"/><rect x="44" y="98" width="72" height="8" rx="4" fill="#22252a"/></symbol>
+</svg>
+
+<div class="wrap">
+<header>
+ <span class="brand"><span lang="es">Guía de la casa</span><span lang="en">House guide</span></span>
+ <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div>
+</header>
+
+<!-- HOME -->
+<section class="view" id="v-home">
+ <h1><span lang="es">¡Bienvenidos!</span><span lang="en">Welcome!</span></h1>
+ <p class="intro"><span lang="es">Elegí un equipo para ver cómo se usa. Cada uno tiene su código QR pegado al lado.</span><span lang="en">Pick an appliance to see how it works. Each one has its own QR code stuck next to it.</span></p>
+ <div class="grid">
+  <a class="card" href="#cafetera"><svg><use href="#ill-cafe"/></svg><b><span lang="es">Cafetera</span><span lang="en">Coffee maker</span></b><small><span lang="es">Dolce Gusto y Nespresso</span><span lang="en">Dolce Gusto and Nespresso</span></small></a>
+  <a class="card" href="#horno"><svg><use href="#ill-horno"/></svg><b><span lang="es">Horno</span><span lang="en">Oven</span></b><small><span lang="es">Eléctrico</span><span lang="en">Electric</span></small></a>
+  <a class="card" href="#anafe"><svg><use href="#ill-anafe"/></svg><b><span lang="es">Anafe</span><span lang="en">Cooktop</span></b><small><span lang="es">Vitrocerámico táctil</span><span lang="en">Touch glass-ceramic</span></small></a>
+  <a class="card" href="#airfryer"><svg><use href="#ill-air"/></svg><b>Airfryer</b><small><span lang="es">Freidora de aire</span><span lang="en">Air fryer</span></small></a>
+  <a class="card" href="#tele"><svg><use href="#ill-tv"/></svg><b><span lang="es">Televisor</span><span lang="en">TV</span></b><small>Samsung</small></a>
+ </div>
+</section>
+
+<!-- CAFETERA -->
+<section class="view" id="v-cafetera">
+ <a class="back" href="#inicio">← <span lang="es">Todos los equipos</span><span lang="en">All appliances</span></a>
+ <div class="hero"><div><h2><span lang="es">Cafetera</span><span lang="en">Coffee maker</span></h2><p><span lang="es">MegaStar CAF02 · cápsulas Dolce Gusto y Nespresso</span><span lang="en">MegaStar CAF02 · Dolce Gusto and Nespresso capsules</span></p></div><svg><use href="#ill-cafe"/></svg></div>
+ <div lang="es">
+  <h3>Encenderla</h3>
+  <ol class="steps">
+   <li>Sacá el tanque de agua (levantá la tapa) y llenalo con agua potable hasta la marca <b>MAX</b>. Volvé a ponerlo y cerrá la tapa.</li>
+   <li>Prendé el interruptor <b>ON/OFF</b>. Los botones parpadean en blanco mientras calienta (unos 50 segundos).</li>
+   <li>Cuando la luz queda <b>blanca fija</b>, está lista.</li>
+  </ol>
+  <h3>Preparar un café</h3>
+  <ol class="steps">
+   <li>Poné la taza debajo de la salida. Para una taza alta, sacá la bandeja de goteo.</li>
+   <li>Abrí la manija de bloqueo, sacá el portacápsulas, poné <b>una</b> cápsula y volvé a colocarlo. Cerrá la manija.</li>
+   <li>Con el selector de volumen elegí la cantidad de barras que dice la cápsula (o a tu gusto).</li>
+   <li>Apretá el botón de preparación. Si querés cortar antes, apretalo de nuevo.</li>
+   <li>Cuando termine, abrí la manija, sacá la cápsula usada y tirala a la basura. Enjuagá el portacápsulas.</li>
+  </ol>
+  <div class="warn"><h3>Importante</h3><ul class="list">
+   <li>Usá cada cápsula una sola vez y nunca pongas dos juntas.</li>
+   <li>No abras la manija mientras está preparando.</li>
+   <li>No metas los dedos ni objetos en el portacápsulas.</li>
+   <li>Nunca la uses sin agua. Si se queda sin agua a mitad de camino: apretá el botón para frenar, llená hasta MAX y volvé a apretarlo.</li>
+  </ul></div>
+  <p class="tip">Se pone en espera sola a los 9 minutos sin uso: apretá un botón para despertarla. Para un café más caliente, pasá primero un poco de agua sin cápsula para calentar la taza.</p>
+ </div>
+ <div lang="en">
+  <h3>Turn it on</h3>
+  <ol class="steps">
+   <li>Take out the water tank (lift the lid) and fill it with drinking water up to the <b>MAX</b> line. Put it back and close the lid.</li>
+   <li>Switch on the <b>ON/OFF</b> switch. The buttons blink white while it heats up (about 50 seconds).</li>
+   <li>When the light stays <b>solid white</b>, it is ready.</li>
+  </ol>
+  <h3>Make a coffee</h3>
+  <ol class="steps">
+   <li>Place your cup under the spout. For a tall cup, remove the drip tray.</li>
+   <li>Open the locking handle, pull out the capsule holder, insert <b>one</b> capsule and slide it back in. Close the handle.</li>
+   <li>Use the volume selector to choose the number of bars shown on the capsule (or to taste).</li>
+   <li>Press the brew button. To stop early, press it again.</li>
+   <li>When it finishes, open the handle, remove the used capsule and throw it in the bin. Rinse the capsule holder.</li>
+  </ol>
+  <div class="warn"><h3>Important</h3><ul class="list">
+   <li>Use each capsule only once and never insert two at a time.</li>
+   <li>Do not open the handle while it is brewing.</li>
+   <li>Do not put fingers or objects into the capsule holder.</li>
+   <li>Never run it without water. If it runs out mid-brew: press the button to stop, refill to MAX and press it again.</li>
+  </ul></div>
+  <p class="tip">It goes to standby after 9 minutes without use: press a button to wake it. For hotter coffee, run a little water without a capsule first to warm the cup.</p>
+ </div>
+</section>
+
+<!-- HORNO -->
+<section class="view" id="v-horno">
+ <a class="back" href="#inicio">← <span lang="es">Todos los equipos</span><span lang="en">All appliances</span></a>
+ <div class="hero"><div><h2><span lang="es">Horno</span><span lang="en">Oven</span></h2><p><span lang="es">Eléctrico, con perillas</span><span lang="en">Electric, with knobs</span></p></div><svg><use href="#ill-horno"/></svg></div>
+ <div lang="es">
+  <h3>Usarlo</h3>
+  <ol class="steps">
+   <li>Elegí el modo de cocción con la <b>perilla de funciones</b> (mirá la lista de abajo).</li>
+   <li>Elegí la temperatura con la <b>perilla del termostato</b>.</li>
+   <li>Precalentá <b>7 a 10 minutos</b> antes de meter la comida.</li>
+   <li>Si querés, poné el tiempo con el temporizador: cuando termina, apaga el calor y suena un pitido.</li>
+   <li>Para apagar, llevá las perillas a la posición de apagado.</li>
+  </ol>
+  <p class="tip">Es normal que el ventilador siga funcionando un rato después de apagar: está enfriando el horno. No lo desenchufes, se apaga solo.</p>
+  <h3>Modos más usados</h3>
+  <ul class="list">
+   <li><b>Calor arriba y abajo:</b> tortas, pizza, galletitas.</li>
+   <li><b>Turbo (con ventilador):</b> hornear y asar en general. Usá una temperatura un poco más baja de lo habitual.</li>
+   <li><b>Arriba, abajo y ventilador:</b> tartas, bizcochuelo, lasaña, carnes.</li>
+   <li><b>Grill:</b> carnes, salchichas, pescado. Poné la comida en el centro de la rejilla y dala vuelta a mitad de cocción.</li>
+   <li><b>Solo abajo:</b> para dorar la base al final.</li>
+   <li><b>Solo arriba:</b> gratinar o calentar porciones chicas.</li>
+  </ul>
+  <div class="warn"><h3>Importante</h3><ul class="list">
+   <li>Con el grill, la puerta va <b>cerrada</b>, y poné una bandeja con un poco de agua en el estante de abajo para la grasa.</li>
+   <li>Usá guantes o agarraderas: el vidrio y las bandejas quedan muy calientes.</li>
+  </ul></div>
+ </div>
+ <div lang="en">
+  <h3>How to use it</h3>
+  <ol class="steps">
+   <li>Choose the cooking mode with the <b>function knob</b> (see the list below).</li>
+   <li>Set the temperature with the <b>thermostat knob</b>.</li>
+   <li>Preheat for <b>7 to 10 minutes</b> before putting the food in.</li>
+   <li>If you like, set the timer: when it ends, the heat turns off and it beeps.</li>
+   <li>To turn it off, turn the knobs to the off position.</li>
+  </ol>
+  <p class="tip">It is normal for the fan to keep running for a while after you turn it off: it is cooling the oven. Do not unplug it; it stops on its own.</p>
+  <h3>Most used modes</h3>
+  <ul class="list">
+   <li><b>Top and bottom heat:</b> cakes, pizza, cookies.</li>
+   <li><b>Fan (turbo):</b> general baking and roasting. Use a slightly lower temperature than usual.</li>
+   <li><b>Top, bottom and fan:</b> pies, sponge cake, lasagna, meat.</li>
+   <li><b>Grill:</b> meat, sausages, fish. Put the food in the middle of the rack and turn it halfway through.</li>
+   <li><b>Bottom only:</b> to brown the base at the end.</li>
+   <li><b>Top only:</b> to gratin or warm up small portions.</li>
+  </ul>
+  <div class="warn"><h3>Important</h3><ul class="list">
+   <li>When grilling, keep the door <b>closed</b> and put a tray with a little water on the bottom shelf to catch the fat.</li>
+   <li>Use oven gloves: the glass and trays get very hot.</li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- ANAFE -->
+<section class="view" id="v-anafe">
+ <a class="back" href="#inicio">← <span lang="es">Todos los equipos</span><span lang="en">All appliances</span></a>
+ <div class="hero"><div><h2><span lang="es">Anafe</span><span lang="en">Cooktop</span></h2><p><span lang="es">Vitrocerámico con botones táctiles</span><span lang="en">Glass-ceramic with touch controls</span></p></div><svg><use href="#ill-anafe"/></svg></div>
+ <div lang="es">
+  <h3>Cocinar</h3>
+  <ol class="steps">
+   <li>Mantené tocado el botón de encendido <span class="k"><svg><use href="#pw"/></svg></span> 1 segundo. Suena un pitido y aparece <b>0</b>. Si no hacés nada en 10 segundos, se vuelve a apagar.</li>
+   <li>Tocá el botón <span class="k"><svg><use href="#zn"/></svg></span> de la hornalla que querés usar. Su punto empieza a parpadear.</li>
+   <li>Dentro de los 3 segundos, subí o bajá la potencia con <span class="k">+</span> y <span class="k">−</span> (de 1 a 9).</li>
+   <li>Hornalla grande: después de elegir la potencia, tocá <span class="k"><svg><use href="#dz"/></svg></span> para usar la zona doble. Tocalo otra vez para volver a la chica.</li>
+  </ol>
+  <h3>Apagar</h3>
+  <ul class="list">
+   <li><b>Una hornalla:</b> bajala hasta 0 con <span class="k">−</span>, o tocá <span class="k">+</span> y <span class="k">−</span> juntos.</li>
+   <li><b>Todo el anafe:</b> mantené tocado <span class="k"><svg><use href="#pw"/></svg></span> más de 2 segundos.</li>
+  </ul>
+  <h3>Si aparece una letra</h3>
+  <dl class="codes">
+   <dt>H</dt><dd>La hornalla sigue caliente (más de 60 °C), aunque esté apagada. No la toques.</dd>
+   <dt>L</dt><dd>Bloqueo para niños. Para quitarlo: mantené <span class="k"><svg><use href="#pw"/></svg></span> hasta que suene, después tocá <span class="k">+</span> y <span class="k">−</span> juntos medio segundo, y por último solo <span class="k">−</span>.</dd>
+   <dt>t</dt><dd>Se recalentó y se apagó por seguridad. Esperá a que baje la temperatura y volvé a encender con <span class="k"><svg><use href="#pw"/></svg></span>.</dd>
+   <dt>F</dt><dd>Apagado de seguridad por una falla. Avisanos.</dd>
+  </dl>
+  <div class="warn"><h3>Importante</h3><ul class="list">
+   <li>Usá ollas de base plana, seca y del mismo tamaño que la hornalla, bien centradas.</li>
+   <li>No uses ollas con la base áspera: rayan el vidrio. Siempre que puedas, tapalas.</li>
+   <li>No dejes trapos ni ollas sobre los botones: el anafe pita y puede apagarse.</li>
+   <li>Si ves una grieta en el vidrio, apagalo enseguida y avisanos.</li>
+  </ul></div>
+ </div>
+ <div lang="en">
+  <h3>Cooking</h3>
+  <ol class="steps">
+   <li>Hold the power button <span class="k"><svg><use href="#pw"/></svg></span> for 1 second. It beeps and shows <b>0</b>. If you do nothing within 10 seconds, it turns off again.</li>
+   <li>Touch the <span class="k"><svg><use href="#zn"/></svg></span> button of the burner you want. Its dot starts blinking.</li>
+   <li>Within 3 seconds, raise or lower the power with <span class="k">+</span> and <span class="k">−</span> (1 to 9).</li>
+   <li>Large burner: after setting the power, touch <span class="k"><svg><use href="#dz"/></svg></span> to use the double zone. Touch it again to go back to the small one.</li>
+  </ol>
+  <h3>Turning off</h3>
+  <ul class="list">
+   <li><b>One burner:</b> lower it to 0 with <span class="k">−</span>, or touch <span class="k">+</span> and <span class="k">−</span> together.</li>
+   <li><b>The whole cooktop:</b> hold <span class="k"><svg><use href="#pw"/></svg></span> for more than 2 seconds.</li>
+  </ul>
+  <h3>If a letter appears</h3>
+  <dl class="codes">
+   <dt>H</dt><dd>The burner is still hot (over 60 °C), even if it is off. Do not touch it.</dd>
+   <dt>L</dt><dd>Child lock. To remove it: hold <span class="k"><svg><use href="#pw"/></svg></span> until it beeps, then touch <span class="k">+</span> and <span class="k">−</span> together for half a second, and finally <span class="k">−</span> alone.</dd>
+   <dt>t</dt><dd>It overheated and switched off for safety. Wait for it to cool down and turn it on again with <span class="k"><svg><use href="#pw"/></svg></span>.</dd>
+   <dt>F</dt><dd>Safety shut-off due to a fault. Please let us know.</dd>
+  </dl>
+  <div class="warn"><h3>Important</h3><ul class="list">
+   <li>Use flat-bottomed, dry pots the same size as the burner, well centred.</li>
+   <li>Do not use pots with rough bottoms: they scratch the glass. Use lids when you can.</li>
+   <li>Do not leave cloths or pots on the buttons: the cooktop beeps and may switch off.</li>
+   <li>If you see a crack in the glass, turn it off immediately and let us know.</li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- AIRFRYER -->
+<section class="view" id="v-airfryer">
+ <a class="back" href="#inicio">← <span lang="es">Todos los equipos</span><span lang="en">All appliances</span></a>
+ <div class="hero"><div><h2>Airfryer</h2><p><span lang="es">Freidora de aire con panel táctil</span><span lang="en">Air fryer with touch panel</span></p></div><svg><use href="#ill-air"/></svg></div>
+ <div lang="es">
+  <h3>Usarla</h3>
+  <ol class="steps">
+   <li>Enchufala. Dejá al menos <b>10 cm libres</b> alrededor y no tapes la salida de aire.</li>
+   <li>Poné la comida en la canasta sin pasar la altura del borde.</li>
+   <li>Si querés un programa listo, tocá el botón de <b>menú</b> hasta elegir el dibujo de la comida.</li>
+   <li>Tocá el botón de <b>temperatura/tiempo</b> para elegir qué ajustar, y subí o bajá con los botones de los costados. Temperatura: 80 a 200 °C. Tiempo: hasta 60 minutos.</li>
+   <li>Tocá el botón de <b>iniciar/pausa</b>.</li>
+   <li>A mitad de la cocción, abrí, mirá cómo va y dale vuelta a la comida.</li>
+   <li>Cuando termina el tiempo, se apaga sola.</li>
+  </ol>
+  <p class="tip">Para que quede más dorado, precalentala 5 a 10 minutos antes de poner la comida.</p>
+  <div class="warn"><h3>Importante</h3><ul class="list">
+   <li>No uses recipientes de plástico o papel, ni platos o tapas de vidrio o cerámica.</li>
+   <li>Mientras funciona y un rato después, la parte de afuera y la salida de aire queman: no la toques ni la muevas.</li>
+   <li>Un poco de humo u olor al empezar es normal.</li>
+  </ul></div>
+ </div>
+ <div lang="en">
+  <h3>How to use it</h3>
+  <ol class="steps">
+   <li>Plug it in. Leave at least <b>10 cm of free space</b> around it and do not block the air outlet.</li>
+   <li>Put the food in the basket without going above the rim.</li>
+   <li>For a preset program, touch the <b>menu</b> button until you reach the food picture you want.</li>
+   <li>Touch the <b>temperature/time</b> button to choose what to set, then raise or lower it with the buttons beside it. Temperature: 80 to 200 °C. Time: up to 60 minutes.</li>
+   <li>Touch the <b>start/pause</b> button.</li>
+   <li>Halfway through, open it, check the food and turn it over.</li>
+   <li>When the time is up, it turns off by itself.</li>
+  </ol>
+  <p class="tip">For crispier results, preheat it for 5 to 10 minutes before adding the food.</p>
+  <div class="warn"><h3>Important</h3><ul class="list">
+   <li>Do not use plastic or paper containers, or glass or ceramic dishes or lids.</li>
+   <li>While it runs and for a while after, the outside and the air outlet are very hot: do not touch or move it.</li>
+   <li>A little smoke or smell at the start is normal.</li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- TELE -->
+<section class="view" id="v-tele">
+ <a class="back" href="#inicio">← <span lang="es">Todos los equipos</span><span lang="en">All appliances</span></a>
+ <div class="hero"><div><h2><span lang="es">Televisor</span><span lang="en">TV</span></h2><p><span lang="es">Samsung · control remoto</span><span lang="en">Samsung · remote control</span></p></div><svg><use href="#ill-tv"/></svg></div>
+ <div lang="es">
+  <h3>Botones del control</h3>
+  <ul class="list">
+   <li><b>Encendido</b> <span class="k"><svg><use href="#pw"/></svg></span>: prende y apaga la tele.</li>
+   <li><b>Casita (inicio):</b> abre la pantalla principal con las apps.</li>
+   <li><b>Aro de flechas y botón del centro:</b> moverte por el menú y elegir.</li>
+   <li><b>Volver ↩:</b> vuelve al menú anterior. Mantenelo 1 segundo para salir de la app.</li>
+   <li><b>Volumen (+/−):</b> mové la tecla hacia arriba o abajo. Apretala para silenciar.</li>
+   <li><b>Canal (∧/∨):</b> mové la tecla hacia arriba o abajo. Apretala para ver la guía.</li>
+   <li><b>Botones con nombre de app:</b> abren esa app directamente.</li>
+   <li><b>Reproducir/pausa:</b> controla lo que estás mirando.</li>
+  </ul>
+  <div class="warn"><h3>Si el control no funciona</h3><ul class="list">
+   <li>Apuntá directo a la tele, desde 1,5 a 1,8 metros.</li>
+   <li>Al apretar encendido, la lucecita de la tele (abajo) debería parpadear. Si no parpadea, hay que cambiar las pilas: avisanos.</li>
+  </ul></div>
+ </div>
+ <div lang="en">
+  <h3>Remote control buttons</h3>
+  <ul class="list">
+   <li><b>Power</b> <span class="k"><svg><use href="#pw"/></svg></span>: turns the TV on and off.</li>
+   <li><b>House (home):</b> opens the home screen with the apps.</li>
+   <li><b>Arrow ring and centre button:</b> move around the menu and select.</li>
+   <li><b>Back ↩:</b> goes to the previous menu. Hold it for 1 second to exit the app.</li>
+   <li><b>Volume (+/−):</b> push the key up or down. Press it to mute.</li>
+   <li><b>Channel (∧/∨):</b> push the key up or down. Press it to see the guide.</li>
+   <li><b>Buttons with an app name:</b> open that app directly.</li>
+   <li><b>Play/pause:</b> controls what you are watching.</li>
+  </ul>
+  <div class="warn"><h3>If the remote does not work</h3><ul class="list">
+   <li>Point it straight at the TV from 1.5 to 1.8 metres away.</li>
+   <li>When you press power, the small light at the bottom of the TV should blink. If it does not, the batteries need changing: let us know.</li>
+  </ul></div>
+ </div>
+</section>
+
+<footer><span lang="es">¿Algo no funciona? Escribinos por la app de la reserva.</span><span lang="en">Something not working? Message us through the booking app.</span></footer>
+</div>
+
+<script>
+{
+const root=document.documentElement;
+const setLang=l=>{root.dataset.lang=l;root.lang=l;try{localStorage.setItem('lang',l)}catch(e){}};
+let saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
+setLang(saved||((navigator.language||'es').toLowerCase().startsWith('es')?'es':'en'));
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
+const views=['cafetera','horno','anafe','airfryer','tele'];
+const show=()=>{const h=location.hash.slice(1);const id=views.includes(h)?h:'home';
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));window.scrollTo(0,0)};
+window.addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
